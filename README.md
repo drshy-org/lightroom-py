@@ -80,7 +80,7 @@ lightroom bridge start         # leave running
 | **Masks — create** ⭐ | `mask create-radial` (**verified end-to-end**) + `create-linear` (best-effort) with 20+ Local* adjustments per mask |
 | **AI mask compute** ⭐ | `apply-preset --folder "Adaptive: Subject"` + `library export` → LR's "AI Updates Required" dialog → one click → mask renders (verified 20.91% pixel-diff) |
 | **Collections** | `list / create / add / remove / delete / get-photos` — regular + smart |
-| **Library** | `list-folders`, `export` (JPEG/TIFF/PSD/DNG with **watermark, output sharpening, resize, DPI, filename templates, minimize-metadata**), `make-virtual-copy`, `stack` |
+| **Library** | `list-folders`, `export` (JPEG/HDR JPEG/TIFF/PSD/DNG with **watermark, output sharpening, resize, DPI, filename templates, minimize-metadata**), `make-virtual-copy`, `stack` |
 | **Edit-In** | `export` to disk, `run` for full roundtrip (export → external tool → reimport as stack) |
 | **Dev tools** | `bridge reload` (hot-reload Lua handlers without LR restart), `bridge eval` (arbitrary Lua), `bridge tail-log` |
 | **Service mgmt** (macOS) | `bridge install-service / uninstall-service / service-status` |

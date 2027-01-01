@@ -1514,7 +1514,7 @@ Handlers["edit_in.export"] = function(params)
   if type(out_dir) ~= "string" or out_dir == "" then
     error("edit_in.export: 'out_dir' must be a non-empty string")
   end
-  local format = (params and params.format) or "TIFF"  -- "TIFF", "JPEG", "PSD", "DNG", "ORIGINAL"
+  local format = (params and params.format) or "TIFF"
   local quality = (params and params.quality) or 95     -- only used for JPEG
   local color_space = (params and params.color_space) or "AdobeRGB"
 
@@ -1532,6 +1532,15 @@ Handlers["edit_in.export"] = function(params)
     LR_size_doConstrain  = false,
     LR_collisionHandling = "rename",
   }
+
+  if format == "HDR_JPEG" then
+    export_settings.LR_format = "JPEG"
+    export_settings.LR_enableHDRDisplay = true
+    export_settings.LR_export_colorSpace = "p3_hdr"
+    export_settings.LR_maximumCompatibility = true
+    export_settings.LR_export_bitDepth = 8
+    export_settings.LR_removeFaceMetadata = true
+  end
 
   -- v0.5: output sharpening + resize + watermark + filename templates.
   local sharpening = params and params.sharpening

@@ -54,7 +54,7 @@ And the plugin enabled + bridge started inside Lightroom Classic. See [README.md
 | `collections_list` | `lr.collections.list()` |
 | `collections_create` | `lr.collections.create(...)` |
 | `collections_add` | `lr.collections.add(...)` |
-| `library_export` | `lr.library.export(...)` |
+| `library_export` | `lr.library.export(...)` supports `format="HDR_JPEG"` for HDR Display P3 with a gain map. |
 
 The full Python API surface in [python-api.md](python-api.md) has more sub-clients (`develop.copy/get/set`, `library.list_folders/make_virtual_copy/stack`, `edit_in.run`, `metadata.write_xmp/read_xmp/fast_write_xmp`, `ai.stage_denoise/prompt_update`). Adding any of them to the MCP surface is a 5-line edit in `src/lightroom/mcp_server.py`.
 
