@@ -30,3 +30,22 @@ async def test_health_endpoint() -> None:
         assert "version" in body
     finally:
         await server.stop()
+
+
+@pytest.mark.asyncio
+async def test_poll_sends_unicode_as_utf8() -> None:
+    server = LocalBridgeServer(port=_free_port())
+    await server.start()
+    try:
+        name = '示例 "Café" 📷'
+        await server.enqueue("library.make_virtual_copy", {"copy_name": name})
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{server.port}") as client:
+            handshake = await client.post("/handshake", json={"token": server.token})
+            params = {"token": server.token, "session_id": handshake.json()["session_id"]}
+            response = await client.get("/poll", params=params)
+        # A Python JSON round trip alone would also accept escapes the Lua decoder loses.
+        assert "示例".encode() in response.content
+        assert "📷".encode() in response.content
+        assert response.json()["params"]["copy_name"] == name
+    finally:
+        await server.stop()

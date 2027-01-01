@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — Unicode in bridge commands
+
+Send non-ASCII command parameters as UTF-8 in the `/poll` response. The bundled Lua
+decoder replaces `\uXXXX` escapes above ASCII with `?`, corrupting paths and names.
+
 ### 0.6.1 — Fixed: `[mcp]` extra installed a server that crashed on startup (2026-09)
 
 `mcp>=1.0.0` was unpinned; `mcp` 2.x (released after 0.6.0) renamed

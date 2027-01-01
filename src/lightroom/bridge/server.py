@@ -14,6 +14,7 @@ Lifecycle::
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import secrets
 import time
@@ -185,7 +186,10 @@ class LocalBridgeServer:
                 return web.Response(status=204)
 
         cmd = self._queue.popleft()
-        return web.json_response(cmd.to_wire())
+        # The Lua decoder only handles ASCII escapes. Send non-ASCII names as UTF-8.
+        return web.json_response(
+            cmd.to_wire(), dumps=lambda obj: json.dumps(obj, ensure_ascii=False)
+        )
 
     async def _respond(self, request):
         from aiohttp import web
