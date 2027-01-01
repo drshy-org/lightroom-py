@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Brush masks
+
+`develop mask create-brush` appends one correction from one or more strokes.
+Lightroom Classic 16.0 stores the strokes as `Mask/Paint` children of a
+`Mask/Aggregate`, including for single-stroke brushes. Each `Dabs` entry is a
+`d x y` string. The mask summary now counts an all-paint aggregate as one brush.
+The same command is available through Python and MCP.
+
+Verified on Lightroom Classic 16.0 for Windows (2027-01-01). Two synthetic
+strokes of 11 dabs each survived settings readback. Before/after JPEG renders
+showed both strokes brightening independently with no mean luminance change
+in the sampled gap. On a rotated image the stroke coordinates followed the
+original image axes. The summary gained one paint mask and no AI masks.
+
 ### 0.6.1 — Fixed: `[mcp]` extra installed a server that crashed on startup (2026-09)
 
 `mcp>=1.0.0` was unpinned; `mcp` 2.x (released after 0.6.0) renamed

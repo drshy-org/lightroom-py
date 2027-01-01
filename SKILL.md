@@ -60,6 +60,13 @@ lightroom develop reset <uuid>              # back to camera defaults
 lightroom develop set Exposure=0.3 Contrast=15 Vibrance=20   # live, requires Develop module open
 ```
 
+### Brush masks
+
+Use `lightroom develop mask create-brush <uuid> --stroke "0.4,0.5 0.42,0.5" --exposure 0.2`
+for local edits. Supply normalized dabs in the original image axes. Repeat `--stroke` for disconnected
+paths with the same adjustments. Check `lightroom develop mask list <uuid>` for the
+paint count. Repeating the command appends another correction.
+
 ### Edit-In (external tools)
 
 ```bash

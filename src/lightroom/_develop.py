@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 from typing import Any
+from uuid import uuid4
 
 from ._core import ClientCore
 
@@ -509,6 +510,97 @@ class DevelopAPI:
                     "full_y": full_y,
                 },
                 "adjustments": adjustments,
+            },
+        )
+
+    async def mask_create_brush(
+        self,
+        strokes: Iterable[Iterable[tuple[float, float]]],
+        *,
+        radius: float = 0.05,
+        flow: float = 1.0,
+        density: float = 1.0,
+        center_weight: float = 0.0,
+        name: str | None = None,
+        photo_uuids: Iterable[str] | None = None,
+        exposure: float | None = None,
+        contrast: float | None = None,
+        highlights: float | None = None,
+        shadows: float | None = None,
+        clarity: float | None = None,
+        texture: float | None = None,
+        saturation: float | None = None,
+    ) -> dict:
+        """Append a brush correction with one or more separate strokes.
+
+        Each stroke is a sequence of normalized (x, y) dabs. Supply all sample
+        points in order. The bridge does not interpolate or join strokes.
+        Radius is in (0, 1]. Flow, density and center_weight are in [0, 1].
+        Adjustments are raw Lightroom Local* values, as in apply_settings.
+        """
+        if not 0 < radius <= 1:
+            raise ValueError("radius must be in (0, 1]")
+        if not all(0 <= v <= 1 for v in (flow, density, center_weight)):
+            raise ValueError("flow, density and center_weight must be in [0, 1]")
+
+        def mask(kind: str, value: float) -> dict[str, Any]:
+            return {
+                "What": kind,
+                "MaskID": str(uuid4()).upper(),
+                "MaskSyncID": uuid4().hex.upper(),
+                "MaskActive": True,
+                "MaskBlendMode": 0,
+                "MaskInverted": False,
+                "MaskValue": value,
+            }
+
+        # Classic 16 stores even a single stroke inside a Mask/Aggregate.
+        paint = []
+        reference = None
+        for stroke in strokes:
+            dabs = []
+            for x, y in stroke:
+                if not (0 <= x <= 1 and 0 <= y <= 1):
+                    raise ValueError("dab coordinates must be in [0, 1]")
+                if reference is None:
+                    reference = (x, y)
+                dabs.append(f"d {x:.6f} {y:.6f}")
+            if not dabs:
+                raise ValueError("each stroke needs at least one dab")
+            paint.append(
+                {
+                    **mask("Mask/Paint", density),
+                    "Radius": radius,
+                    "Flow": flow,
+                    "CenterWeight": center_weight,
+                    "Dabs": dabs,
+                }
+            )
+        if not paint:
+            raise ValueError("at least one stroke is required")
+
+        adjustments = {
+            "exposure": exposure,
+            "contrast": contrast,
+            "highlights": highlights,
+            "shadows": shadows,
+            "clarity": clarity,
+            "texture": texture,
+            "saturation": saturation,
+        }
+        return await self._core.call(
+            "develop.mask_create_brush",
+            {
+                "uuids": list(photo_uuids or []),
+                "mask": {
+                    **mask("Mask/Aggregate", 1),
+                    "MaskName": name or "lightroom-py brush",
+                    "Masks": paint,
+                },
+                "reference": reference,
+                "correction_id": str(uuid4()).upper(),
+                "sync_id": uuid4().hex.upper(),
+                "adjustments": {k: v for k, v in adjustments.items() if v is not None},
             },
         )
 

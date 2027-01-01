@@ -60,6 +60,8 @@ def _build_tools(Tool: Any) -> list[Any]:
     """
     uuid_arg = {"type": "array", "items": {"type": "string"}, "description": "Photo UUIDs."}
 
+    unit = {"type": "number", "minimum": 0, "maximum": 1}
+
     return [
         Tool(
             name="catalog_info",
@@ -170,6 +172,42 @@ def _build_tools(Tool: Any) -> list[Any]:
             },
         ),
         Tool(
+            name="develop_mask_create_brush",
+            description=(
+                "Append one brush correction. Each stroke is a separate sequence of "
+                "normalized [x, y] dabs. Use raw Lightroom Local* adjustment values."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "photo_uuids": uuid_arg,
+                    "name": {"type": "string"},
+                    "strokes": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": unit},
+                        },
+                    },
+                    "radius": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                    "density": unit,
+                    "center_weight": unit,
+                    "flow": unit,
+                    "exposure": {"type": "number"},
+                    "contrast": {"type": "number"},
+                    "highlights": {"type": "number"},
+                    "shadows": {"type": "number"},
+                    "clarity": {"type": "number"},
+                    "texture": {"type": "number"},
+                    "saturation": {"type": "number"},
+                },
+                "required": ["strokes"],
+                "additionalProperties": False,
+            },
+        ),
+        Tool(
             name="develop_reset",
             description="Reset develop settings to camera defaults.",
             inputSchema={
@@ -275,6 +313,8 @@ async def _dispatch(name: str, args: dict[str, Any]) -> Any:
             return await lr.develop.apply_settings(
                 args["settings"], photo_uuids=args.get("photo_uuids")
             )
+        if name == "develop_mask_create_brush":
+            return await lr.develop.mask_create_brush(**args)
         if name == "develop_reset":
             return await lr.develop.reset(photo_uuids=args.get("photo_uuids"))
         if name == "collections_list":

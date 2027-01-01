@@ -1123,6 +1123,16 @@ end
 --   work — same SDK gap as ai.stage_denoise. We expose stage-* handlers
 --   that write the keys; LR appears to silently ignore them.
 
+-- Lightroom Classic 16.0 wraps the strokes of one brush in an aggregate.
+local function is_brush(mask)
+  if mask.What == "Mask/Paint" then return true end
+  if mask.What ~= "Mask/Aggregate" or not mask.Masks or #mask.Masks == 0 then return false end
+  for _, stroke in ipairs(mask.Masks) do
+    if stroke.What ~= "Mask/Paint" then return false end
+  end
+  return true
+end
+
 Handlers["develop.mask_list"] = function(params)
   -- Returns a summary of masks present on each target photo. Counts masks
   -- by their `What:` field inside the unified MaskGroupBasedCorrections
@@ -1154,7 +1164,7 @@ Handlers["develop.mask_list"] = function(params)
           counts.circular = counts.circular + 1
         elseif what == "Mask/Gradient" then
           counts.gradient = counts.gradient + 1
-        elseif what == "Mask/Paint" then
+        elseif is_brush(mask) then
           counts.paint = counts.paint + 1
         elseif what == "Mask/Image" then
           local sub = mask.MaskSubType
@@ -1271,11 +1281,11 @@ local LOCAL_ADJUSTMENT_KEYS = {
   grain          = "LocalGrain",
 }
 
-local function _build_correction_group(mask_table, adjustments, group_name)
+local function _build_correction_group(mask_table, adjustments, group_name, correction_id)
   local group = {
     What = "Correction",
     CorrectionName = group_name or "lightroom-py mask",
-    CorrectionID = _new_uuid(),
+    CorrectionID = correction_id or _new_uuid(),
     CorrectionActive = true,
     CorrectionAmount = 1,
     CorrectionMasks = { mask_table },
@@ -1345,6 +1355,28 @@ Handlers["develop.mask_create_radial"] = function(params)
       local existing = photo:getDevelopSettings() or {}
       local groups = existing.MaskGroupBasedCorrections or {}
       -- Append the new correction group rather than replace.
+      groups[#groups+1] = group
+      photo:applyDevelopSettings({ MaskGroupBasedCorrections = groups })
+      touched = touched + 1
+    end
+  end, { timeout = 30, asynchronous = false })
+  return { touched = touched, missing = missing, mask_id = mask.MaskID, group_id = group.CorrectionID }
+end
+
+Handlers["develop.mask_create_brush"] = function(params)
+  local cat = LrApplication.activeCatalog()
+  local photos, missing = target_photos(cat, params)
+  local mask = params.mask
+  local group = _build_correction_group(mask, params.adjustments, mask.MaskName, params.correction_id)
+  group.CorrectionSyncID = params.sync_id
+  group.CorrectionReferenceX = params.reference[1]
+  group.CorrectionReferenceY = params.reference[2]
+
+  local touched = 0
+  cat:withWriteAccessDo("lightroom-py: create brush mask", function()
+    for _, photo in ipairs(photos) do
+      local settings = photo:getDevelopSettings() or {}
+      local groups = settings.MaskGroupBasedCorrections or {}
       groups[#groups+1] = group
       photo:applyDevelopSettings({ MaskGroupBasedCorrections = groups })
       touched = touched + 1

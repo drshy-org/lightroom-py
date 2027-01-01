@@ -204,6 +204,11 @@ lightroom develop mask create-radial
     [--name "subject-brighten"]
     UUID... | --selection
 
+# Two separate strokes in one brush correction
+lightroom develop mask create-brush UUID \
+    --stroke "0.20,0.5 0.22,0.5 0.24,0.5" --stroke "0.76,0.5 0.78,0.5 0.80,0.5" \
+    --radius 0.05 --flow 1 --density 1 --center-weight 0 --exposure 0.2
+
 # v0.6 — schema best-effort (needs LR-side empirical verification)
 lightroom develop mask create-linear
     --zero-x 0.5 --zero-y 0 --full-x 0.5 --full-y 0.4    # gradient line endpoints
@@ -211,7 +216,16 @@ lightroom develop mask create-linear
     UUID... | --selection
 ```
 
-Multiple `create-radial` / `create-linear` calls **append** masks (each in its own correction group). To wipe: `lightroom develop mask clear`.
+Each `--stroke` contains space-separated `x,y` dabs in normalized frame
+coordinates (0 to 1). Use the original image axes. On a rotated photo, a
+horizontal stroke in these coordinates can appear vertical in the export.
+Sample the path densely enough for the chosen radius.
+Separate strokes share a correction and stay disconnected. Radius is in (0, 1].
+Flow, density and center weight are in [0, 1]. Use raw Lightroom `Local*`
+values for exposure, contrast, highlights, shadows, clarity, texture and saturation.
+`mask list` counts one paint mask per brush, regardless of the stroke count.
+
+Multiple `create-brush` / `create-radial` / `create-linear` calls **append** masks (each in its own correction group). To wipe: `lightroom develop mask clear`.
 
 ### AI mask compute path (v0.4.2 verified, 20.9% pixel-diff)
 
