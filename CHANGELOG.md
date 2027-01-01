@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed — Create virtual copies
+
+`library make-virtual-copy` now calls `catalog:createVirtualCopies` for a single
+selectable source. The bridge checks the returned copy against its master and
+attempts to restore the previous selection. Also exposed as `library_make_virtual_copy`
+in MCP. Named copy creation was verified on Lightroom Classic 16.0 for Windows
+(2027-01-01).
+
 ### 0.6.1 — Fixed: `[mcp]` extra installed a server that crashed on startup (2026-09)
 
 `mcp>=1.0.0` was unpinned; `mcp` 2.x (released after 0.6.0) renamed
