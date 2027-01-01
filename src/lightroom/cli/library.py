@@ -57,7 +57,8 @@ def list_folders(as_json: bool) -> None:
 @click.option(
     "--format",
     "fmt",
-    type=click.Choice(["TIFF", "JPEG", "PSD", "DNG", "ORIGINAL"]),
+    type=click.Choice(["TIFF", "JPEG", "HDR_JPEG", "PSD", "DNG", "ORIGINAL"]),
+    help="HDR_JPEG uses Display P3 with a gain map for HDR edits, overriding --color-space.",
     default="TIFF",
     show_default=True,
 )
@@ -66,7 +67,7 @@ def list_folders(as_json: bool) -> None:
     type=click.IntRange(0, 100),
     default=95,
     show_default=True,
-    help="JPEG quality (ignored for other formats).",
+    help="Quality for JPEG and HDR_JPEG.",
 )
 @click.option("--color-space", default="AdobeRGB", show_default=True)
 @click.option(
@@ -109,7 +110,7 @@ def export(
     watermark_name: str | None,
     minimize_metadata: bool,
 ) -> None:
-    """Export photos to OUT_DIR (TIFF/JPEG/PSD/DNG/ORIGINAL)."""
+    """Export photos to OUT_DIR."""
     from .. import LightroomClient
 
     photo_uuids = _parse_uuids(uuids, selection)

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — HDR JPEG export
+
+`library export --format HDR_JPEG` requests a Display P3 JPEG with Maximize
+Compatibility through the native export session. Also available from Python
+and MCP. Verified in Lightroom Classic 16.0 on Windows (2027-01-01) by comparing
+the ICC profile, gain map metadata and decoded HDR output with a UI export.
+
 ### 0.6.1 — Fixed: `[mcp]` extra installed a server that crashed on startup (2026-09)
 
 `mcp>=1.0.0` was unpinned; `mcp` 2.x (released after 0.6.0) renamed

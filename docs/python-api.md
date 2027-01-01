@@ -75,7 +75,7 @@ read-only flows that hit only the SQLite fast-path.
 | Method | Notes |
 |---|---|
 | `list_folders()` | flat list with `depth` |
-| `export(out_dir, photo_uuids=, format=, quality=, color_space=)` | |
+| `export(out_dir, photo_uuids=, format=, quality=, color_space=)` | `format="HDR_JPEG"` requests Display P3 with a gain map for HDR edits and overrides `color_space`. |
 | `make_virtual_copy(photo_uuid, copy_name=)` | |
 | `stack(photo_uuids)` | first becomes top of stack |
 | `import_photos(...)` | ⚠️ NotImplementedError; use LR's UI for now |

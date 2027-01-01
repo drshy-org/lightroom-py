@@ -230,8 +230,8 @@ lightroom library export ~/finals UUID --format JPEG
 lightroom library list-folders [--json]
 
 lightroom library export OUT_DIR
-    [--format TIFF|JPEG|PSD|DNG|ORIGINAL]
-    [--quality 0..100]                          # JPEG only
+    [--format TIFF|JPEG|HDR_JPEG|PSD|DNG|ORIGINAL]
+    [--quality 0..100]                          # JPEG and HDR_JPEG
     [--color-space AdobeRGB|sRGB|ProPhotoRGB]
     [--sharpening low|standard|high]
     [--sharpening-media screen|matte|glossy]
@@ -246,6 +246,10 @@ lightroom library export OUT_DIR
 lightroom library make-virtual-copy UUID [--copy-name "Color version"]
 lightroom library stack UUID...                # combine 2+ photos into a stack
 ```
+
+For an HDR-edited photo, `--format HDR_JPEG` requests a Display P3 JPEG with a
+gain map (Maximize Compatibility). This overrides `--color-space` and removes
+face metadata. It does not enable HDR editing on the source photo.
 
 ## edit-in — external tool roundtrip
 

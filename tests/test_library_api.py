@@ -25,24 +25,28 @@ async def test_list_folders() -> None:
 
 
 @pytest.mark.asyncio
-async def test_export_aliased_to_edit_in_export(tmp_path: Path) -> None:
+@pytest.mark.parametrize("fmt", ["TIFF", "JPEG", "HDR_JPEG"])
+async def test_export_aliased_to_edit_in_export(tmp_path: Path, fmt: str) -> None:
     out_dir = tmp_path / "exports"
     handlers = {
         "edit_in.export": lambda p: {
-            "exported": [{"uuid": "a", "path": str(out_dir / "a.tif")}],
+            "exported": [
+                {"uuid": "a", "path": str(out_dir / ("a.tif" if fmt == "TIFF" else "a.jpg"))}
+            ],
             "missing": [],
             "out_dir": p["out_dir"],
         }
     }
 
     async def go(lr):
-        return await lr.library.export(out_dir, photo_uuids=["a"], format="TIFF")
+        return await lr.library.export(out_dir, photo_uuids=["a"], format=fmt, quality=80)
 
     result, calls = await _with_plugin(handlers, go)
     assert len(result) == 1
     method, params = calls[-1]
     assert method == "edit_in.export"
-    assert params["format"] == "TIFF"
+    assert params["format"] == fmt
+    assert params["quality"] == 80
 
 
 @pytest.mark.asyncio

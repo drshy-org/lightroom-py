@@ -208,7 +208,8 @@ def _build_tools(Tool: Any) -> list[Any]:
         ),
         Tool(
             name="library_export",
-            description="Export selected photos to a directory (TIFF/JPEG/PSD/DNG/ORIGINAL).",
+            description="Export photos to a directory. HDR_JPEG uses Display P3 with a gain map "
+            "for HDR edits and overrides color_space.",
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -216,7 +217,7 @@ def _build_tools(Tool: Any) -> list[Any]:
                     "photo_uuids": uuid_arg,
                     "format": {
                         "type": "string",
-                        "enum": ["TIFF", "JPEG", "PSD", "DNG", "ORIGINAL"],
+                        "enum": ["TIFF", "JPEG", "HDR_JPEG", "PSD", "DNG", "ORIGINAL"],
                         "default": "TIFF",
                     },
                     "quality": {"type": "integer", "default": 95},

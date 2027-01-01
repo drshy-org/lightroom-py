@@ -60,6 +60,12 @@ lightroom develop reset <uuid>              # back to camera defaults
 lightroom develop set Exposure=0.3 Contrast=15 Vibrance=20   # live, requires Develop module open
 ```
 
+### HDR JPEG export
+
+For HDR-edited photos, use `lightroom library export <out_dir> <uuid> --format HDR_JPEG`
+or MCP `library_export` with `format="HDR_JPEG"`. This requests Display P3 and Maximize
+Compatibility via the native Lightroom SDK. Check the output for a gain map.
+
 ### Edit-In (external tools)
 
 ```bash

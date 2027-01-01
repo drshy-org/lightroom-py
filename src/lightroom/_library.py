@@ -45,8 +45,10 @@ class LibraryAPI:
         Args:
             out_dir: target directory.
             photo_uuids: which photos (None = current selection).
-            format: ``"TIFF"`` | ``"JPEG"`` | ``"PSD"`` | ``"DNG"`` | ``"ORIGINAL"``.
-            quality: 0..100 (JPEG only).
+            format: ``"TIFF"`` | ``"JPEG"`` | ``"HDR_JPEG"`` | ``"PSD"`` | ``"DNG"`` | ``"ORIGINAL"``.
+                HDR_JPEG uses Display P3 with Maximize Compatibility (gain map)
+                for HDR-edited photos and overrides color_space.
+            quality: 0..100 (JPEG and HDR_JPEG).
             color_space: ``"AdobeRGB"`` | ``"sRGB"`` | ``"ProPhotoRGB"``.
             sharpening: ``"low"`` | ``"standard"`` | ``"high"`` | ``None`` (off).
             sharpening_media: ``"screen"`` | ``"matte"`` | ``"glossy"``.
