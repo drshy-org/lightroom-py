@@ -77,7 +77,7 @@ lightroom bridge start         # leave running
 | **Develop — process version** | `process-version get/set` |
 | **Develop — targeted resets** | `reset-crop / -masking / -spot / -redeye / -transforms` |
 | **Masks — read + clear** | `mask list / clear` (unified `MaskGroupBasedCorrections` schema, LR 15.3+) |
-| **Masks — create** ⭐ | `mask create-radial` (**verified end-to-end**) + `create-linear` (best-effort) with 20+ Local* adjustments per mask |
+| **Masks — create** ⭐ | `mask create-radial` (**verified end-to-end**) + `create-linear` (best-effort) + `create-brush` (one or more strokes per correction) |
 | **AI mask compute** ⭐ | `apply-preset --folder "Adaptive: Subject"` + `library export` → LR's "AI Updates Required" dialog → one click → mask renders (verified 20.91% pixel-diff) |
 | **Collections** | `list / create / add / remove / delete / get-photos` — regular + smart |
 | **Library** | `list-folders`, `export` (JPEG/TIFF/PSD/DNG with **watermark, output sharpening, resize, DPI, filename templates, minimize-metadata**), `make-virtual-copy`, `stack` |
@@ -90,7 +90,6 @@ lightroom bridge start         # leave running
 | Surface | Why |
 |---|---|
 | **AI Denoise compute** | LR exposes no public trigger for `Enhance → Denoise…`. Stage settings, user clicks Enhance. |
-| **Brush mask creation** | `Mask/Paint` schema (`Dabs:` stroke array) not yet probed. Use radial as workaround for v0.6. |
 | **Spot removal create** | Not exposed in LR 15.3. |
 | **Photo deletion** | `cat:trashPhotos` doesn't exist in 15.3. |
 | **Virtual copy delete** | Only creation works. |
@@ -270,7 +269,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the ranked backlog, architecture deta
 | v0.4.2 | Install simplification — `setup`, LaunchAgent, token auto-load, TCC defensive check |
 | v0.5 | Typed Develop wrappers, EXIF query layer, production exports |
 | **v0.6 (current)** | **Geometry mask CREATION (radial verified). Unified `MaskGroupBasedCorrections` mask_list rewrite.** |
-| v0.7 | Brush mask schema probe + create, linear mask empirical verification, Windows LaunchAgent, `.mcpb` Claude Desktop bundle |
+| v0.7 | Linear mask empirical verification, Windows LaunchAgent, `.mcpb` Claude Desktop bundle |
 | Out of scope | LR Cloud, AppleScript (LR doesn't expose), photo deletion + virtual-copy delete + AI compute trigger (SDK gaps) |
 
 ---

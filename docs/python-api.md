@@ -58,6 +58,16 @@ read-only flows that hit only the SQLite fast-path.
 | `copy(src_uuid, dst_uuids)` | |
 | `reset(photo_uuids=)` | back to camera defaults |
 | `set(**slider_values)` | live LrDevelopController; requires Develop module |
+| `mask_create_brush(strokes, radius=, flow=, density=, center_weight=, name=, photo_uuids=, ...)` | One correction per call. Each stroke is an ordered sequence of normalized `(x, y)` dabs in the original image axes, before display rotation. |
+
+```python
+await lr.develop.mask_create_brush(
+    [[(0.2, 0.5), (0.22, 0.5)], [(0.78, 0.5), (0.8, 0.5)]],
+    photo_uuids=[uuid], radius=0.05, exposure=0.2,
+)
+```
+
+For brush parameters and adjustment units, see the [CLI reference](cli-reference.md).
 
 ## `lr.collections` — `CollectionsAPI`
 

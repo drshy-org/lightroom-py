@@ -50,6 +50,7 @@ And the plugin enabled + bridge started inside Lightroom Classic. See [README.md
 | `develop_list_presets` | `lr.develop.list_presets()` |
 | `develop_apply_preset` | `lr.develop.apply_preset(...)` |
 | `develop_apply_settings` | `lr.develop.apply_settings(...)` |
+| `develop_mask_create_brush` | `lr.develop.mask_create_brush(...)` with `strokes` as an array of paths, each containing `[x, y]` pairs. |
 | `develop_reset` | `lr.develop.reset(...)` |
 | `collections_list` | `lr.collections.list()` |
 | `collections_create` | `lr.collections.create(...)` |

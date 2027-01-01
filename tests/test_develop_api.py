@@ -122,3 +122,55 @@ async def test_set_requires_args() -> None:
             await lr.develop.set()
 
     await _with_plugin({}, go)
+
+
+@pytest.mark.asyncio
+async def test_brush_preserves_stroke_boundaries_and_zero_values() -> None:
+    async def go(lr):
+        return await lr.develop.mask_create_brush(
+            [[(0.0, 0.25), (0.02, 0.25)], [(1.0, 0.75)]],
+            radius=0.04,
+            density=0.5,
+            flow=0.7,
+            center_weight=0.2,
+            name="Example",
+            exposure=0.0,
+            texture=-0.1,
+            photo_uuids=["a"],
+        )
+
+    handlers = {"develop.mask_create_brush": lambda p: {"touched": len(p["uuids"])}}
+    result, calls = await _with_plugin(handlers, go)
+    assert result["touched"] == 1
+    method, params = calls[0]
+    assert method == "develop.mask_create_brush"
+    assert params["uuids"] == ["a"]
+    assert params["reference"] == [0.0, 0.25]
+    assert params["adjustments"] == {"exposure": 0.0, "texture": -0.1}
+    mask = params["mask"]
+    assert (mask["What"], mask["MaskName"]) == ("Mask/Aggregate", "Example")
+    first, second = mask["Masks"]
+    assert first["What"] == second["What"] == "Mask/Paint"
+    assert first["Dabs"] == ["d 0.000000 0.250000", "d 0.020000 0.250000"]
+    assert second["Dabs"] == ["d 1.000000 0.750000"]
+    assert first["MaskID"] != second["MaskID"]
+    assert (first["Radius"], first["Flow"], first["MaskValue"], first["CenterWeight"]) == (
+        0.04,
+        0.7,
+        0.5,
+        0.2,
+    )
+
+
+@pytest.mark.asyncio
+async def test_invalid_brush_does_not_dispatch() -> None:
+    async def go(lr):
+        for strokes in ([], [[]], [[(0, 0)], []], [[(-0.1, 0)]], [[(0, float("nan"))]]):
+            with pytest.raises(ValueError):
+                await lr.develop.mask_create_brush(strokes)
+        for options in ({"radius": 0}, {"flow": 1.1}, {"density": -1}, {"center_weight": 2}):
+            with pytest.raises(ValueError):
+                await lr.develop.mask_create_brush([[(0, 0)]], **options)
+
+    _, calls = await _with_plugin({}, go)
+    assert calls == []

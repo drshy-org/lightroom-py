@@ -471,7 +471,7 @@ def reset_transforms(uuids: tuple[str, ...], selection: bool) -> None:
 
 @develop.group("mask")
 def mask() -> None:
-    """Mask create / list / clear. Geometry masks (radial, linear) work fully
+    """Mask create / list / clear. Geometry masks (radial, linear, brush) work fully
     autonomously via apply_settings — no AI compute step needed. AI masks
     (Subject/Sky) still need the LR UI for the compute trigger."""
 
@@ -601,6 +601,53 @@ def mask_create_radial(
             **{k: v for k, v in adjustments.items() if v is not None},
         )
     )
+
+
+def _parse_stroke(value: str) -> list[tuple[float, float]]:
+    try:
+        points = []
+        for pair in value.split():
+            x, y = map(float, pair.split(","))
+            if not (0 <= x <= 1 and 0 <= y <= 1):
+                raise ValueError
+            points.append((x, y))
+        if not points:
+            raise ValueError
+        return points
+    except ValueError as exc:
+        raise click.BadParameter("expected space-separated x,y pairs in [0, 1]") from exc
+
+
+@mask.command("create-brush")
+@click.argument("uuids", nargs=-1)
+@click.option("--selection", is_flag=True)
+@click.option(
+    "--stroke",
+    "strokes",
+    type=_parse_stroke,
+    metavar="X,Y ...",
+    multiple=True,
+    required=True,
+    help='Repeat for separate strokes, e.g. --stroke "0.4,0.5 0.42,0.5".',
+)
+@click.option(
+    "--radius", type=click.FloatRange(0, 1, min_open=True), default=0.05, show_default=True
+)
+@click.option("--flow", type=click.FloatRange(0, 1), default=1.0, show_default=True)
+@click.option("--density", type=click.FloatRange(0, 1), default=1.0, show_default=True)
+@click.option("--center-weight", type=click.FloatRange(0, 1), default=0.0, show_default=True)
+@click.option("--name")
+@click.option("--exposure", type=float)
+@click.option("--contrast", type=float)
+@click.option("--highlights", type=float)
+@click.option("--shadows", type=float)
+@click.option("--clarity", type=float)
+@click.option("--texture", type=float)
+@click.option("--saturation", type=float)
+def mask_create_brush(uuids: tuple[str, ...], selection: bool, **options: Any) -> None:
+    """Append a brush mask. Adjustments use raw Lightroom Local* values."""
+    photo_uuids = _parse_uuids(uuids, selection)
+    _typed_runner(lambda lr: lr.develop.mask_create_brush(photo_uuids=photo_uuids, **options))
 
 
 @mask.command("create-linear")
