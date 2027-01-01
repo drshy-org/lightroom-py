@@ -207,6 +207,22 @@ def _build_tools(Tool: Any) -> list[Any]:
             },
         ),
         Tool(
+            name="library_make_virtual_copy",
+            description=(
+                "Create one Lightroom virtual copy by source UUID. Temporarily changes "
+                "selection. Use created[0].new_uuid to edit the copy."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "photo_uuid": {"type": "string", "minLength": 1},
+                    "copy_name": {"type": "string"},
+                },
+                "required": ["photo_uuid"],
+                "additionalProperties": False,
+            },
+        ),
+        Tool(
             name="library_export",
             description="Export selected photos to a directory (TIFF/JPEG/PSD/DNG/ORIGINAL).",
             inputSchema={
@@ -283,6 +299,10 @@ async def _dispatch(name: str, args: dict[str, Any]) -> Any:
             return await lr.collections.create(args["name"], parent=args.get("parent"))
         if name == "collections_add":
             return await lr.collections.add(args["collection"], args["photo_uuids"])
+        if name == "library_make_virtual_copy":
+            return await lr.library.make_virtual_copy(
+                args["photo_uuid"], copy_name=args.get("copy_name")
+            )
         if name == "library_export":
             return await lr.library.export(
                 args["out_dir"],

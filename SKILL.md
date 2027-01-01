@@ -60,6 +60,12 @@ lightroom develop reset <uuid>              # back to camera defaults
 lightroom develop set Exposure=0.3 Contrast=15 Vibrance=20   # live, requires Develop module open
 ```
 
+### Virtual copies
+
+`lightroom library make-virtual-copy <uuid> --copy-name "Alternate"` temporarily
+selects the source. Check `selection_restored` and target `created[0].new_uuid`
+for subsequent edits. If creation is unconfirmed, inspect the catalog before retrying.
+
 ### Edit-In (external tools)
 
 ```bash

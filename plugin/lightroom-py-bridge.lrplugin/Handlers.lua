@@ -1883,18 +1883,52 @@ Handlers["library.list_folders"] = function(_params)
   return { folders = out, count = #out }
 end
 
-Handlers["library.make_virtual_copy"] = function(_params)
-  -- Verified against LR Classic 15.3: the SDK does not expose a public API
-  -- for creating virtual copies. Neither catalog:createVirtualCopies nor
-  -- photo:createVirtualCopy exists. Virtual copies remain a UI-only feature.
-  --
-  -- If Adobe documents this in a future SDK version, restore the
-  -- implementation. Until then, return a clear error so the agent knows.
-  error(
-    "library.make_virtual_copy: LR SDK does not expose a public virtual-copy " ..
-    "creation API as of LR Classic 15.3. Use Photo > Create Virtual Copy in " ..
-    "the LR UI manually."
-  )
+Handlers["library.make_virtual_copy"] = function(params)
+  local ids = params and params.uuids
+  if type(ids) ~= "table" or #ids ~= 1 or type(ids[1]) ~= "string" or ids[1] == "" then
+    error("library.make_virtual_copy: expected exactly one source UUID")
+  end
+
+  local cat = LrApplication.activeCatalog()
+  local source = cat:findPhotoByUuid(ids[1])
+  if not source then error("library.make_virtual_copy: source UUID not found") end
+
+  local active = cat:getTargetPhoto()
+  local previous = active and cat:getTargetPhotos()
+  local ok, result = LrTasks.pcall(function()
+    -- The SDK copies the current selection, even when a UUID was supplied to us.
+    cat:setSelectedPhotos(source, { source })
+    local targets = cat:getTargetPhotos()
+    if cat:getTargetPhoto() ~= source or #targets ~= 1 or targets[1] ~= source then
+      error("Cannot select only the requested photo. Check the active source and filters.")
+    end
+
+    local copies = cat:createVirtualCopies(params.copy_name)
+    local copy = copies and copies[1]
+    local master = source:getRawMetadata("isVirtualCopy") and source:getRawMetadata("masterPhoto") or source
+    if not copy or #copies ~= 1 or not copy:getRawMetadata("isVirtualCopy")
+        or copy:getRawMetadata("masterPhoto") ~= master then
+      error("Could not verify the new virtual copy. Check Lightroom before retrying.")
+    end
+    return { src_uuid = source:getRawMetadata("uuid"), new_uuid = copy:getRawMetadata("uuid") }
+  end)
+
+  local restored = false
+  if active then
+    LrTasks.pcall(function()
+      cat:setSelectedPhotos(active, previous)
+      local current = cat:getTargetPhotos()
+      if cat:getTargetPhoto() ~= active or #current ~= #previous then return end
+      local selected = {}
+      for _, photo in ipairs(current) do selected[photo] = true end
+      for _, photo in ipairs(previous) do
+        if not selected[photo] then return end
+      end
+      restored = true
+    end)
+  end
+  if not ok then error(result) end
+  return { created = { result }, missing = {}, selection_restored = restored }
 end
 
 Handlers["library.stack"] = function(params)

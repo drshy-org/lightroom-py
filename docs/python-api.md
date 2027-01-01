@@ -76,7 +76,7 @@ read-only flows that hit only the SQLite fast-path.
 |---|---|
 | `list_folders()` | flat list with `depth` |
 | `export(out_dir, photo_uuids=, format=, quality=, color_space=)` | |
-| `make_virtual_copy(photo_uuid, copy_name=)` | |
+| `make_virtual_copy(photo_uuid, copy_name=)` | Requires a selectable source. Returns `created[0]["new_uuid"]` and `selection_restored`. |
 | `stack(photo_uuids)` | first becomes top of stack |
 | `import_photos(...)` | ⚠️ NotImplementedError; use LR's UI for now |
 

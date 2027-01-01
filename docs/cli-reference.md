@@ -243,6 +243,8 @@ lightroom library export OUT_DIR
     [--minimize-metadata]
     UUID... | --selection
 
+# The source must be selectable in the active view. Check selection_restored
+# and use created[0].new_uuid for edits to the copy.
 lightroom library make-virtual-copy UUID [--copy-name "Color version"]
 lightroom library stack UUID...                # combine 2+ photos into a stack
 ```

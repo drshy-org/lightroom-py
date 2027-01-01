@@ -18,18 +18,21 @@ import pytest
 
 pytest.importorskip("mcp", reason="[mcp] extra not installed")
 
-_INIT = json.dumps(
-    {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-            "protocolVersion": "2025-06-18",
-            "capabilities": {},
-            "clientInfo": {"name": "lightroom-py-test", "version": "0"},
-        },
-    }
-) + "\n"
+_INIT = (
+    json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": "lightroom-py-test", "version": "0"},
+            },
+        }
+    )
+    + "\n"
+)
 
 
 def test_mcp_server_boots_and_answers_initialize() -> None:

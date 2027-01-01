@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
+
+from lightroom import mcp_server
 
 from .test_develop_api import _with_plugin
 
@@ -62,6 +65,25 @@ async def test_make_virtual_copy() -> None:
     method, params = calls[-1]
     assert method == "library.make_virtual_copy"
     assert params == {"uuids": ["orig-uuid"], "copy_name": "Edit 1"}
+
+
+@pytest.mark.asyncio
+async def test_mcp_make_virtual_copy_without_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    handlers = {
+        "library.make_virtual_copy": lambda p: {
+            "created": [{"src_uuid": p["uuids"][0], "new_uuid": "copy"}],
+            "selection_restored": False,
+        }
+    }
+
+    async def go(lr):
+        monkeypatch.setattr(mcp_server.LightroomClient, "connect", lambda: nullcontext(lr))
+        return await mcp_server._dispatch("library_make_virtual_copy", {"photo_uuid": "source"})
+
+    result, calls = await _with_plugin(handlers, go)
+    assert calls == [("library.make_virtual_copy", {"uuids": ["source"], "copy_name": None})]
+    assert result["created"][0]["new_uuid"] == "copy"
+    assert result["selection_restored"] is False
 
 
 @pytest.mark.asyncio
